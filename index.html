@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raiku Quiz - Test Your Blockchain Knowledge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .start-screen, .quiz-screen, .result-screen {
+            display: none;
+        }
+
+        .start-screen.active, .quiz-screen.active, .result-screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .question-counter {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .question {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f5f5f5;
+            border: 2px solid transparent;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .option:hover {
+            background: #e8e8e8;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #4caf5020;
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: #f4433620;
+            border-color: #f44336;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #5a71d8;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-content {
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 72px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+
+        .score-message {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .share-btn {
+            padding: 12px 25px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .twitter-btn {
+            background: #1DA1F2;
+        }
+
+        .twitter-btn:hover {
+            background: #1a91da;
+            transform: translateY(-2px);
+        }
+
+        .linkedin-btn {
+            background: #0077B5;
+        }
+
+        .linkedin-btn:hover {
+            background: #006399;
+            transform: translateY(-2px);
+        }
+
+        .facebook-btn {
+            background: #1877F2;
+        }
+
+        .facebook-btn:hover {
+            background: #166fe5;
+            transform: translateY(-2px);
+        }
+
+        .retry-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .retry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .explanation {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #555;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .score-display {
+                font-size: 48px;
+            }
+            
+            .share-buttons {
+                flex-direction: column;
+            }
+            
+            .share-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="header">
+            <div class="logo">🚀</div>
+            <h1>Raiku Quiz</h1>
+            <div class="subtitle">How Well Do You Know Raiku?</div>
+        </div>
+
+        <div class="start-screen active">
+            <div style="text-align: center; padding: 20px;">
+                <h2 style="color: #333; margin-bottom: 20px;">Welcome to the Raiku Blockchain Quiz!</h2>
+                <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
+                    Test your knowledge about Raiku, the high-performance block building solution on top of Solana. 
+                    This quiz contains 10 questions covering Raiku's architecture, features, and capabilities.
+                </p>
+                <p style="color: #666; margin-bottom: 30px;">
+                    Ready to prove your expertise? Let's begin!
+                </p>
+                <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+            </div>
+        </div>
+
+        <div class="quiz-screen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="question-counter" id="questionCounter"></div>
+            <div class="question" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="explanation" id="explanation"></div>
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" onclick="previousQuestion()">Previous</button>
+                <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Next</button>
+            </div>
+        </div>
+
+        <div class="result-screen">
+            <div class="result-content">
+                <h2 style="color: #333; margin-bottom: 20px;">Quiz Complete!</h2>
+                <div class="score-display" id="scoreDisplay">0/10</div>
+                <div class="score-message" id="scoreMessage"></div>
+                
+                <div class="share-buttons">
+                    <a class="share-btn twitter-btn" id="twitterShare" href="#" target="_blank">
+                        <span>𝕏</span> Share on X
+                    </a>
+                    <a class="share-btn linkedin-btn" id="linkedinShare" href="#" target="_blank">
+                        <span>in</span> Share on LinkedIn
+                    </a>
+                    <a class="share-btn facebook-btn" id="facebookShare" href="#" target="_blank">
+                        <span>f</span> Share on Facebook
+                    </a>
+                </div>
+                
+                <button class="retry-btn" onclick="resetQuiz()">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "What is Raiku's main goal?",
+                options: [
+                    "To be a new blockchain competing with Solana",
+                    "To provide high-performance block building on top of Solana",
+                    "To replace smart contracts with AI",
+                    "To build a decentralized social network"
+                ],
+                correct: 1,
+                explanation: "Raiku is built on top of Solana, enhancing block building and reliability."
+            },
+            {
+                question: "Which of these is NOT a core component of Raiku's architecture?",
+                options: [
+                    "Coordination Engine",
+                    "Validator Sidecar",
+                    "Slot Marketplace",
+                    "Consensus Algorithm (new fork)"
+                ],
+                correct: 3,
+                explanation: "Raiku does not introduce a new consensus algorithm; it uses existing Solana validators plus its components."
+            },
+            {
+                question: "What does 'pre-confirmation' in Raiku refer to?",
+                options: [
+                    "Confirming a transaction before it's ever broadcast",
+                    "Guaranteeing that a transaction will be included in a block before full execution",
+                    "A confirmation email for signing up",
+                    "A preview of pending transactions"
+                ],
+                correct: 1,
+                explanation: "Pre-confirmations mean guaranteeing a transaction will be included (even under load) before full block settlement."
+            },
+            {
+                question: "Raiku allows two modes of blockspace access. What are they?",
+                options: [
+                    "Spot & Future",
+                    "Just-in-Time (JIT) & Ahead-of-Time (AOT)",
+                    "Fast & Slow",
+                    "Reserve & On-demand"
+                ],
+                correct: 1,
+                explanation: "Raiku supports Just-in-Time (JIT) and Ahead-of-Time (AOT) access modes."
+            },
+            {
+                question: "Which benefit does Raiku NOT directly promise?",
+                options: [
+                    "Deterministic execution (predictable outcomes)",
+                    "Ultra low latency",
+                    "Infinite transaction throughput (no limits)",
+                    "Better reliability under stress"
+                ],
+                correct: 2,
+                explanation: "Raiku doesn't guarantee 'infinite throughput' (no system is unlimited), but promises reliability, performance, deterministic execution, etc."
+            },
+            {
+                question: "Who are the primary 'users' or stakeholders Raiku aims to empower?",
+                options: [
+                    "Crypto hobbyists",
+                    "Developers/builders, traders, institutions, and validators",
+                    "Content creators",
+                    "NFT collectors"
+                ],
+                correct: 1,
+                explanation: "Stakeholders are: builders/developers, traders/finance, institutions, and validators."
+            },
+            {
+                question: "What is Raiku's 'slot marketplace'?",
+                options: [
+                    "A decentralized exchange for NFTs",
+                    "A fair & efficient market for blockspace (slots)",
+                    "A place to rent storage slots on chain",
+                    "A game interface"
+                ],
+                correct: 1,
+                explanation: "The slot marketplace is a fair & efficient market for blockspace/slots."
+            },
+            {
+                question: "How far in advance can one reserve blockspace using Raiku's Ahead-of-Time mode?",
+                options: [
+                    "Instantly only",
+                    "Up to 5 seconds",
+                    "Up to 60 seconds",
+                    "Multiple hours"
+                ],
+                correct: 2,
+                explanation: "You can reserve blockspace up to 60 seconds ahead in AOT mode."
+            },
+            {
+                question: "Raiku integrates with Solana's validator set. What is the purpose of the 'validator sidecar'?",
+                options: [
+                    "To replace validators entirely",
+                    "To add extra compute and sell blockspace without compromising security",
+                    "To run a parallel consensus chain",
+                    "To manage NFT minting"
+                ],
+                correct: 1,
+                explanation: "The validator sidecar allows validators to sell custom blockspace/integrate without compromising Solana's security."
+            },
+            {
+                question: "What promise does 'deterministic execution' bring?",
+                options: [
+                    "Transactions always result in same state if order is same",
+                    "No randomness in block proposals",
+                    "Blocks are always full",
+                    "Every node has identical hardware"
+                ],
+                correct: 0,
+                explanation: "Deterministic execution means if the same transactions in same order are processed, the resulting state is predictable."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let score = 0;
+
+        function startQuiz() {
+            document.querySelector('.start-screen').classList.remove('active');
+            document.querySelector('.quiz-screen').classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = quizData[currentQuestion];
+            document.getElementById('questionCounter').textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const progressPercent = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progressFill').style.width = progressPercent + '%';
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index);
+                
+                if (userAnswers[currentQuestion] === index) {
+                    optionDiv.classList.add('selected');
+                }
+                
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').textContent = currentQuestion === quizData.length - 1 ? 'Finish' : 'Next';
+            
+            // Hide explanation initially
+            document.getElementById('explanation').classList.remove('show');
+        }
+
+        function selectOption(index) {
+            userAnswers[currentQuestion] = index;
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[index].classList.add('selected');
+            
+            // Show explanation after selection
+            const explanation = document.getElementById('explanation');
+            explanation.textContent = quizData[currentQuestion].explanation;
+            explanation.classList.add('show');
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        function calculateScore() {
+            score = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === quizData[index].correct) {
+                    score++;
+                }
+            });
+            return score;
+        }
+
+        function showResults() {
+            document.querySelector('.quiz-screen').classList.remove('active');
+            document.querySelector('.result-screen').classList.add('active');
+            
+            const finalScore = calculateScore();
+            const percentage = Math.round((finalScore / quizData.length) * 100);
+            
+            document.getElementById('scoreDisplay').textContent = `${finalScore}/${quizData.length}`;
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = "🎉 Outstanding! You're a Raiku expert!";
+            } else if (percentage >= 70) {
+                message = "🌟 Great job! You know Raiku well!";
+            } else if (percentage >= 50) {
+                message = "👍 Good effort! Keep learning about Raiku!";
+            } else {
+                message = "📚 Keep studying! You'll master Raiku soon!";
+            }
+            
+            document.getElementById('scoreMessage').textContent = message;
+            
+            // Setup social sharing
+            const shareText = `I scored ${finalScore}/${quizData.length} on the Raiku Blockchain Quiz! Test your knowledge about high-performance block building on Solana! 🚀`;
+            const shareUrl = window.location.href;
+            
+            document.getElementById('twitterShare').href = 
+                `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+            
+            document.getElementById('linkedinShare').href = 
+                `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+            
+            document.getElementById('facebookShare').href = 
+                `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`;
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            userAnswers = [];
+            score = 0;
+            
+            document.querySelector('.result-screen').classList.remove('active');
+            document.querySelector('.start-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
